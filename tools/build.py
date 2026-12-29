@@ -1590,6 +1590,7 @@ def build_app():
         raise SystemExit(f"fm1.toml: unity_opt is \"s\" or \"z\", not {unity_opt!r}")
     flags = [f"-O{unity_opt}" if f == "-Os" else f for f in flags]
     ir = CONF.get("ir_pass")                      # the app's pass over the IR (see the top)
+    opt_ir = os.environ.get("FM1B_OPT_IR") == "1" or CONF.get("stack_check")
     ir_out = ["-S", "-emit-llvm", "-Xclang", "-disable-llvm-optzns"] if ir else ["-c"]   # (IR: -S, so no -c: clang warns "-c unused")
     units = [("cc", "-c", BSP / "chip" / "crt0.S", "-o", OUT / "crt0.o"),
              ("cc", "-c", BSP / "chip" / "fm1_vec.S", "-o", OUT / "fm1_vec.o"),
@@ -1616,6 +1617,10 @@ def build_app():
         o2_units.append((f, o))
     jieli = (BLE and not OWN) or WIFI             # JieLi's libraries linked (the shim, LTO)
     b_units, b_objs, b_libs = radio_units() if jieli else ([], [], [])
+    # Direct C builds need the same optimised call graph as builds with an IR pass.
+    if opt_ir and not ir:
+        units += [(*c[:-4], "-S", "-emit-llvm", c[-3], "-o", c[-1].with_suffix(".opt.ll"))
+                  for c in units if c[-4] == "-c" and c[-1].suffix == ".o"]
     tc_all(*units, *b_units)
     errors = store_errors(*store_values((OUT / "store_probe.ll").read_text()))
     if errors:                                    # (the store refuses those sectors at run time: st_erase -8)
@@ -1635,7 +1640,7 @@ def build_app():
         cg = [("cc", *opt, "-c", OUT / "unity.pass.ll", "-o", OUT / "unity.o"),
               *[("cc", *o2_level(opt, f, os_units), "-c", o.with_suffix(".pass.ll"), "-o", o)
                 for f, o in o2_units]]
-        if os.environ.get("FM1B_OPT_IR") == "1" or CONF.get("stack_check"):   # each unit's IR as its code is made from it (the optimiser's
+        if opt_ir:   # each unit's IR as its code is made from it (the optimiser's
             # output, the backend's input: tools/stack_depth.py resolves the indirect calls on it)
             cg += [(*c[:-4], "-S", "-emit-llvm", c[-3], "-o", Path(str(c[-1])).with_suffix(".opt.ll")) for c in cg]
         tc_all(*cg)
@@ -2492,10 +2497,11 @@ def build_web():
     reader = Path(os.environ.get("FM1_READER", found[0] if found else SRC.parent / "fm1-reader" / "web"))
     if (reader / "words.js").exists() and (reader / "espeak" / "espeak.wasm").exists():
         (emu / "reader" / "espeak").mkdir(parents=True, exist_ok=True)
+        # The reader may live in a read-only store. Keep the generated files writable for rebuilds.
         for f in ("words.js", "tts.js", "tts_worker.js"):
-            shutil.copy(reader / f, emu / "reader" / f)
+            shutil.copyfile(reader / f, emu / "reader" / f)
         for f in ("espeak.js", "espeak.wasm", "LICENSE", "README.md"):
-            shutil.copy(reader / "espeak" / f, emu / "reader" / "espeak" / f)
+            shutil.copyfile(reader / "espeak" / f, emu / "reader" / "espeak" / f)
         (emu / "reader" / "FROM.txt").write_text(f"From fm1-reader (https://github.com/charlesvestal/fm1-reader) web/, "
                                                  f"copied by fm1-base's tools/build.py --web.\n")
     else:

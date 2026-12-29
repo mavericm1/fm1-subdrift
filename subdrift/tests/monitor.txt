@@ -1,0 +1,13 @@
+# A hit played just ahead of the grid must not double-trigger.
+wait 200
+spin K4 -1
+spin K3 -1
+tap SEQ
+tap REC
+tapkey b0 100
+wait 800
+expect hits 1
+expect midi_out 2
+wait 1340
+expect midi_out 4
+tap PLAY

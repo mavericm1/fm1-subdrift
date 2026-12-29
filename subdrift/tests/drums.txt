@@ -1,0 +1,97 @@
+# Two different one-bar patterns. White keys are steps and black keys play the kit.
+wait 250
+spin K4 -1
+tap SEQ
+expect track 4
+tapkey w0
+tapkey w8
+expect hits 2
+tapkey b1
+tapkey w4
+tapkey w12
+expect hits 4
+spin PRESET 1
+expect pattern 2
+expect hits 0
+tapkey b2
+tapkey w0
+tapkey w4
+tapkey w8
+tapkey w12
+out
+peakreset
+tap PLAY
+wait 2060
+expect playing 1
+expect peak_db_min -48
+expect_out USB 99 2A 64
+expect_out USB 89 2A 00
+expect_no_out USB 99 24 64
+tap PLAY
+spin PRESET -1
+tap ARP
+tap SEL
+expect sections 1
+spin K1 1
+tap SEL
+spin PRESET 1
+expect sections 2
+expect bars 3
+out
+tap PLAY
+wait 1550
+expect_out USB 99 24 64
+expect_out USB 99 26 64
+expect_no_out USB 99 2A 64
+out
+wait 2000
+expect_out USB 99 24 64
+expect_no_out USB 99 2A 64
+out
+wait 550
+expect_out USB 99 2A 64
+expect_no_out USB 99 24 64
+wait 2000
+expect playing 0
+# A held SEL removes the selected section. Extend a keyboard recording past this chain.
+press SEL
+wait 810
+release SEL
+expect bars 2
+spin K2 1
+tap HOME
+spin SELECT -3
+spin ALGO 2
+out
+tap REC
+tapkey 7
+wait 500
+expect_out USB 99 24 64
+tap PLAY
+expect notes 1
+tap ARP
+spin K2 -1
+out
+tap PLAY
+wait 650
+expect_no_out USB 99 24 64
+expect_out USB 90 3C 64
+expect playing 0
+# Finger-drumming into an empty loop records on the nearest sixteenth.
+tap SEQ
+spin PRESET 4
+expect hits 0
+tap REC
+wait 300
+tapkey b0 100
+wait 220
+midi USB 99 26 5B
+wait 200
+tap PLAY
+expect hits 2
+out
+tap PLAY
+wait 990
+expect_out USB 99 24 64
+expect_out USB 99 26 5B
+tap PLAY

@@ -1,0 +1,93 @@
+# Two songs survive power cycles. Nothing writes the active project during playback.
+wait 150
+spin K1 14
+spin PRESET 2
+tap EDIT
+tapkey 7 90
+tapkey 11 80
+tap SEQ
+tapkey w0
+tap ARP
+tap SEL
+tap HOME
+spin SELECT -3
+tap SAVE
+expect dirty 0
+expect slot 1
+power
+wait 150
+expect notes 2
+expect hits 1
+expect sections 1
+expect bpm 134
+expect preset 2
+expect dirty 0
+tap EDIT
+spin ALGO 4
+tapkey 14 70
+expect notes 3
+tap PLAY
+tap SAVE
+expect dirty 1
+tap PLAY
+tap GLO
+tap SEL
+expect notes 2
+tap SEL
+expect notes 3
+# ALGO chooses an action, PRESET chooses its destination, SEL twice confirms.
+spin ALGO 2
+spin PRESET 1
+tap SEL
+expect slot 1
+tap SEL
+expect slot 2
+expect dirty 0
+power
+wait 150
+expect slot 2
+expect notes 3
+# New is in RAM only, so reloading recovers even this.
+tap GLO
+spin ALGO 3
+tap SEL
+tap SEL
+expect notes 0
+expect dirty 1
+power
+wait 150
+expect notes 3
+tap GLO
+spin ALGO 1
+spin PRESET -1
+tap SEL
+tap SEL
+expect slot 1
+expect notes 2
+tap GLO
+spin ALGO 4
+tap SEL
+expect notes 2
+tap HOME
+expect notes 2
+tap GLO
+spin ALGO 4
+tap SEL
+tap SEL
+expect notes 0
+expect hits 1
+power
+wait 120
+expect slot 1
+expect notes 2
+flash_dump out:songs.bin
+# Discard a partial save. The other copy must remain playable.
+tap EDIT
+spin ALGO 5
+tapkey 10 100
+tap SAVE
+expect notes 3
+data_erase 0xA8000
+power
+wait 120
+expect notes 2

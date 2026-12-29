@@ -1,0 +1,63 @@
+# Count-in is one bar by default. A held pickup lands at the downbeat.
+wait 220
+tap REC
+expect lead 1
+wait 200
+expect peak_db_min -48
+tapkey 0 90
+wait 1450
+midi 90 3C 50
+wait 380
+expect lead 0
+midi B0 40 7F
+midi 80 3C 00
+wait 350
+midi B0 40 00
+wait 20
+tap PLAY
+expect notes 1
+out
+tap PLAY
+expect_out USB 90 3C 50
+wait 240
+expect_no_out USB 80 3C 00
+wait 450
+expect_out USB 80 3C 00
+expect playing 0
+# A late punch and third part share a downbeat 4 minutes into the song.
+spin K4 -1
+spin K2 4
+spin ALGO 120
+expect bar 121
+spin SELECT 2
+expect track 3
+spin K1 -30
+expect bpm 90
+tap REC
+tap OCT-
+midi 90 3C 70
+wait 550
+midi 80 3C 00
+wait 40
+tap REC
+expect recording 0
+expect notes 1
+expect bar 121
+expect events 2
+out
+tap PLAY
+wait 250
+expect_out USB 92 3C 70
+wait 610
+expect playing 0
+# Switching tracks and octaves cannot strand a key or lose its release.
+key 7 down
+wait 100
+expect_out USB 92 30 64
+tap OCT+
+spin SELECT -2
+key 7 up
+wait 60
+expect_out USB 82 30 00
+tap HOME
+expect bar 1

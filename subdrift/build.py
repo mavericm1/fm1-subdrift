@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
+"""Build and test all Subdrift targets, then stage the files for one release."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+APP = Path(__file__).resolve().parent
+ROOT = APP.parent
+OUT = APP / "build"
+sys.path.insert(0, str(ROOT / "tools"))
+import fm1_install
+import manual_html
+
+
+def run(*cmd):
+    subprocess.run(cmd, cwd=ROOT, check=True)
+
+
+def digest(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def validate_package(path, expected):
+    # Both installer implementations work off the local file, without opening a MIDI port.
+    product, image, checksum = fm1_install.load_package(path, force=False)
+    if (product != expected or fm1_install.model_of(product) != "FM-1" or
+            len(image) + fm1_install.BLOCKS != path.stat().st_size or
+            fm1_install.LOADER_MARK not in image or checksum.hex() != digest(path.read_bytes())):
+        raise SystemExit("Invalid Subdrift package or wrong hardware identity")
+    usage = json.loads((OUT / "sizes.json").read_text())
+    if not 0 < usage["flash"] <= usage["app_slot"]:
+        raise SystemExit("Invalid flash size")
+    info = json.loads((OUT / "firmware.json").read_text())
+    # fm1-base generates app-relative paths. Hubs resolve from the Git repository.
+    info["screenshot"] = "subdrift/" + info["screenshot"]
+    if info != json.loads((ROOT / "firmware.json").read_text()):
+        raise SystemExit("Update the repository firmware.json to match subdrift/fm1.toml")
+    print(f"Offline installer verified {product}, {usage['flash']:,} bytes of application code", flush=True)
+    run("node", "tests/checkufw_test.mjs", path)
+
+
+def guide():
+    manual_html.IMG_BASE = APP / "docs"
+    manual_html.EMBED = True
+    manual_html.NAME = "Subdrift"
+    manual_html.REPO = "https://github.com/mavericm1/fm1-subdrift"
+    md = (APP / "docs/MANUAL.md").read_text()
+    body = manual_html.convert(md.removeprefix("# Subdrift").lstrip())
+    if not body.count('src="data:image/png;base64,') == md.count("!["):
+        raise SystemExit("A screenshot is missing from the guide")
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playing Subdrift · M-VAVE FM-1</title>
+<style>{manual_html.CSS}
+:root {{ --ink:#102733; --muted:#385464; --hot:#0c786b; --hot-ink:#075e51; --cool:#e79453;
+--paper:#fbfcfa; --sheet:#eaf1ef; --rule:#c3d5d1; }}
+figure.shot img {{ width:min(240px,100%); }}
+@media print {{ h2, h3 {{break-after:avoid}} figure, tr, pre {{break-inside:avoid}} }}
+</style></head><body><main>
+<header class="site"><b>M-VAVE FM-1</b><nav>Playing guide</nav></header>
+<h1>Subdrift</h1>{body}</main></body></html>
+""".encode()
+
+
+def package(fw, version):
+    names = {
+        fw.name: fw.read_bytes(),
+        "Subdrift.html": (OUT / "Subdrift.html").read_bytes(),
+        "Subdrift-Guide.html": guide(),
+        "firmware.json": (ROOT / "firmware.json").read_bytes(),
+    }
+    extra = {str(p): (ROOT / p).read_bytes() for p in (
+        "LICENSE", "NOTICE", "LICENSING.md", "LICENSES/Apache-2.0.txt", "assets/fonts/Barlow-OFL.txt",
+        "bsp/NOTICE", "tools/fm1_install.py", "tools/fm1ports.py", "tools/fm1_companion.py",
+        "tools/fm1_resources.py", "tools/fm1_backup.py",
+    )}
+    zig = Path(os.environ.get("ZIG", ROOT / ".toolchain/zig/zig")).resolve()
+    wasi = zig.parent / "lib/libc/wasi"
+    for p in [*sorted(wasi.glob("LICENSE*")), wasi / "libc-top-half/musl/COPYRIGHT",
+              wasi / "libc-bottom-half/cloudlibc/LICENSE"]:
+        extra["LICENSES/wasi/" + p.relative_to(wasi).as_posix()] = p.read_bytes()
+    extra["SOURCE.txt"] = ("Subdrift and fm1-base source (MPL-2.0)\n"
+        "https://github.com/mavericm1/fm1-subdrift/tree/" + ("v" + version if version else "main") +
+        "\n\nOpen Subdrift-Guide.html for setup and controls. Only the .fwsc goes to the FM-1.\n").encode()
+    dest = OUT / "release"
+    dest.mkdir(exist_ok=True)
+    zipname = "Subdrift-" + (version or "dev") + ".zip"
+    checks = "".join(f"{digest(data)}  {name}\n" for name, data in names.items())
+    with tempfile.TemporaryDirectory(dir=OUT) as tmp:
+        tmp = Path(tmp)
+        with zipfile.ZipFile(tmp / zipname, "w", compression=zipfile.ZIP_DEFLATED) as z:
+            for name, data in {**names, **extra, "SHA256SUMS": checks.encode()}.items():
+                z.writestr(zipfile.ZipInfo("Subdrift/" + name), data, compress_type=zipfile.ZIP_DEFLATED)
+        with zipfile.ZipFile(tmp / zipname) as z:
+            if z.testzip():
+                raise SystemExit("Failed to verify the ZIP")
+        checks += f"{digest((tmp / zipname).read_bytes())}  {zipname}\n"
+        for name, data in {**names, "SHA256SUMS": checks.encode()}.items():
+            (tmp / name).write_bytes(data)
+        # Only replace files generated by this script. Never publish a stale build.
+        for old in dest.iterdir():
+            if old.name.startswith(("Subdrift-", "subdrift-")) or old.name == "subdrift.fwsc":
+                if old.is_file() and old.suffix in (".fwsc", ".zip") and not (tmp / old.name).exists():
+                    old.unlink()
+        for file in tmp.iterdir():
+            file.replace(dest / file.name)
+    print(f"Release files in {dest}\n{checks}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--release", default="", metavar="X.Y.Z[-beta1]")
+    args = parser.parse_args()
+    version = args.release
+    ident = "FM-1_7800"
+    if version:
+        m = re.fullmatch(r"(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)(?:-[a-zA-Z0-9]+)?", version)
+        if not m:
+            parser.error("use X.Y.Z with each component between 0 and 99 and an optional suffix like -beta1")
+        ident = "FM-1_78" + "".join(x.zfill(2) for x in m.groups())
+    base = [sys.executable, "tools/build.py", "subdrift"]
+    if version:
+        base.extend(["--release", version])
+    run(*base, "--host")
+    host = OUT / "host/subdrift_host"
+    run(sys.executable, "subdrift/tests/check.py", host)
+    run(*base, "--web")
+    for hz in ["44100", "48000"]:
+        run("node", "subdrift/tests/web.mjs", OUT / "emu", hz)
+    run(sys.executable, "subdrift/portable.py")
+    run("node", "subdrift/tests/portable.mjs")
+    run(*base)
+    firmware = OUT / ("subdrift" + ("-" + version if version else "") + ".fwsc")
+    validate_package(firmware, ident)
+    package(firmware, version)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,55 @@
+# Recording a live input has priority over dense chords on another track.
+wait 200
+spin K4 -1
+spin K3 -1
+spin K2 1
+tap EDIT
+spin ALGO 1
+tapkey 0 100
+tapkey 1 100
+tapkey 2 100
+tapkey 3 100
+tapkey 4 100
+tapkey 5 100
+tapkey 6 100
+tapkey 7 100
+tapkey 8 100
+tapkey 9 100
+tapkey 10 100
+tapkey 11 100
+tapkey 12 100
+tapkey 13 100
+tapkey 14 100
+tapkey 15 100
+expect notes 16
+tap HOME
+tap HOME
+tap SEL
+expect muted 1
+spin SELECT 1
+tap REC
+midi USB 90 3C 60
+wait 680
+midi USB 80 3C 00
+wait 30
+tap PLAY
+expect notes 1
+tap EDIT
+spin K1 -8
+expect pitch 60
+expect onset 0
+expect velocity 96
+expect length >120
+power
+# Pulling the USB cable silences only USB inputs.
+wait 250
+tap ENV
+spin PRESET 7
+midi USB 90 3C 7F
+wait 120
+usb unplug
+wait 1950
+peakreset
+wait 200
+expect peak_db_max -70
+usb plug

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "subdrift",
+  "name": "Subdrift",
+  "author": "mavericm1 and Subdrift contributors",
+  "license": "MPL-2.0",
+  "tagline": "Record a song one part at a time",
+  "description": "Record three continuous keyboard parts over a chain of drum patterns. Edit performances on a piano roll, shape each part with one synth, and mix with EQ, reverb and a master compressor.",
+  "tags": ["sequencer", "arranger", "synth", "drum-machine", "midi"],
+  "install": "https://github.com/mavericm1/fm1-subdrift#installation",
+  "source": "https://github.com/mavericm1/fm1-subdrift",
+  "screenshot": "subdrift/docs/img/song.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "usb-audio-out", "velocity", "pressure", "screen-reader", "companion"]
+  },
+  "credits": "Songwriting workflow proposed by scottasin12343 on r/MVaveFM1. Built with fm1-base and felucca-bsp."
+}

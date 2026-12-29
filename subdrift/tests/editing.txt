@@ -1,0 +1,45 @@
+# A recorded note under a stationary cursor must keep its duration when edited.
+wait 250
+spin K4 -1
+spin K2 1
+tap EDIT
+tap REC
+midi USB 90 3C 32
+wait 430
+midi USB 80 3C 00
+wait 25
+tap PLAY
+expect notes 1
+expect onset 0
+spin K3 1
+tap HOME
+tap HOME
+tap EDIT
+expect length >60
+expect velocity 51
+power
+# A move into an occupied pitch must leave the selection intact.
+wait 250
+tap EDIT
+tapkey 7 90
+spin ALGO 1
+tapkey 7 52
+tap EDIT
+spin ALGO -1
+expect moving 1
+spin K1 1
+expect pitch 61
+expect velocity 52
+power
+# Undo only changes the arrangement.
+wait 250
+tap EDIT
+tapkey 7 90
+tap HOME
+spin K1 19
+spin PRESET 1
+tap GLO
+tap SEL
+expect bpm 139
+expect notes 0
+expect preset 1

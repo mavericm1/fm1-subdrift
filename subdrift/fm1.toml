@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MPL-2.0
+name = "Subdrift"
+id_prefix = "FM-1_78"
+usb_manufacturer = "Subdrift"
+usb_product = "Subdrift FM-1"
+o2 = ["player.c", "sound.c"]
+ram_layout = "packed"
+stack_check = true
+audio_aside = true
+font_full = ["M", "L"]
+font_trim = true
+# Use the base's existing reader dictionary for hardware labels.
+words = "../template/words.tsv"
+companion = true
+emu = ["midi", "data", "port"]
+tagline = "Record a song one part at a time"
+author = "mavericm1 and Subdrift contributors"
+repo = "https://github.com/mavericm1/fm1-subdrift"
+install = "https://github.com/mavericm1/fm1-subdrift#installation"
+screenshot = "docs/img/song.png"
+licence = "MPL-2.0"
+tags = ["sequencer", "arranger", "synth", "drum-machine", "midi"]
+description = "Record three continuous keyboard parts over a chain of drum patterns. Edit performances on a piano roll, shape each part with one synth, and mix with EQ, reverb and a master compressor."
+credits = "Songwriting workflow proposed by scottasin12343 on r/MVaveFM1. Built with fm1-base and felucca-bsp."

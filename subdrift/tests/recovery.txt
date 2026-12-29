@@ -1,0 +1,40 @@
+# Recover the previous version if the newer payload is damaged.
+wait 250
+tap EDIT
+tapkey 7 90
+tap SAVE
+expect notes 1
+spin ALGO 2
+tapkey 8 100
+tap SAVE
+expect notes 2
+data_write 0xA8020 00
+expect data_rc 0
+power
+wait 200
+expect notes 1
+# Interrupt a save after the recovery and reload the original again.
+tap EDIT
+spin ALGO 1
+tapkey 10 50
+expect notes 2
+tap SAVE
+expect dirty 0
+data_erase 0xA8000
+power
+wait 200
+expect notes 1
+# Saving with a key held must be deferred. Release, save, reload.
+spin K1 5
+key 11 down
+wait 220
+tap SAVE
+expect dirty 1
+key 11 up
+wait 130
+tap SAVE
+expect dirty 0
+power
+wait 210
+expect bpm 125
+expect notes 1

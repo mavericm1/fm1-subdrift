@@ -1,0 +1,43 @@
+# A chord and a later note in a second bar, then a second pass on a different track.
+wait 300
+spin K4 -1
+spin K3 -2
+tap REC
+expect recording 1
+midi USB 90 3C 60
+midi TRS 90 40 50
+wait 320
+midi USB 80 3C 00
+midi TRS 80 40 00
+wait 1810
+expect bar 2
+tapkey 14 80
+tap PLAY
+expect playing 0
+expect bar 1
+expect notes 3
+turn SELECT 1
+expect track 2
+expect notes 0
+out
+tap REC
+wait 400
+expect_out USB 90 3C 60
+expect_out USB 80 40 00
+tapkey 0 100
+wait 1800
+expect_out USB 90 43 50
+tap PLAY
+expect notes 1
+expect events 4
+out
+tap PLAY
+wait 600
+expect_out USB 91 35 64
+expect_out USB 81 35 00
+out
+wait 2000
+expect_out USB 90 43 50
+expect_no_out USB 90 3C 60
+expect playing 0
+expect dirty 1

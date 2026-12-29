@@ -1,0 +1,76 @@
+# Render the same held A under different patches and mix settings.
+wait 250
+master 4096
+tap ENV
+spin PRESET 20
+expect preset 7
+spin K1 100
+spin K2 -100
+spin K3 100
+spin K4 -100
+tap FX
+spin K4 -100
+spin PRESET -100
+wait 140
+wav dry.wav
+midi 90 45 70
+wait 900
+midi 80 45 00
+wait 1100
+wavstop
+spin K2 12
+spin K3 -12
+spin ALGO -100
+wait 140
+wav eq.wav
+midi 90 45 70
+wait 900
+midi 80 45 00
+wait 400
+wavstop
+spin ALGO 100
+spin K4 100
+wait 140
+wav wet.wav
+midi 90 45 70
+wait 500
+midi 80 45 00
+wait 2500
+wavstop
+spin K4 -100
+spin ALGO -50
+spin PRESET 100
+wait 140
+wav comp.wav
+midi 90 45 70
+midi 90 49 70
+midi 90 4C 70
+wait 600
+midi B0 7B 00
+wait 500
+wavstop
+spin PRESET -100
+wait 140
+wav chord.wav
+midi 90 45 70
+midi 90 49 70
+midi 90 4C 70
+wait 600
+midi B0 7B 00
+wait 500
+wavstop
+tap SEL
+expect muted 1
+wait 200
+peakreset
+tapkey 1 100
+wait 200
+expect peak_db_max -70
+spin SELECT 1
+expect muted 0
+tap ENV
+expect preset 1
+spin PRESET 1
+expect preset 2
+spin SELECT -1
+expect preset 7

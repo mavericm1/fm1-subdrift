@@ -1,0 +1,74 @@
+# EDIT opens at middle C on an empty roll. Add a note, voice a chord, move one onset.
+wait 250
+tap EDIT
+tap SEL
+expect notes 1
+expect pitch 60
+expect velocity 100
+expect length 24
+spin K2 3
+spin K3 14
+expect length 96
+expect velocity 114
+tapkey 11 75
+tapkey 14 92
+expect pitch 67
+expect notes 3
+tap EDIT
+spin ALGO 2
+spin K1 2
+expect moving 1
+expect pitch 69
+expect onset 48
+tap EDIT
+spin ALGO -2
+spin K1 -9
+expect pitch 60
+expect velocity 114
+out
+tap PLAY
+expect_out USB 90 3C 72
+expect_out USB 90 40 4B
+wait 300
+expect_out USB 90 45 5C
+expect_no_out USB 90 43 5C
+wait 500
+expect playing 0
+tap SEL
+expect notes 2
+# Navigate past the first screen and a large silent rest, then edit one tick at a time.
+spin PRESET 200
+expect bar 201
+spin K4 10
+spin ALGO 13
+tap SEL
+expect onset 76813
+expect notes 3
+spin K2 1
+expect length 97
+tap HOME
+tap HOME
+expect bar 1
+tap EDIT
+spin PRESET 200
+spin ALGO 13
+expect length 97
+tap SEL
+expect notes 2
+# Insert between the first two onsets and hear a note held across a seek point.
+spin PRESET -200
+spin ALGO -13
+spin K4 -4
+spin K1 -5
+spin K2 19
+tap SEL
+expect notes 3
+spin PRESET 1
+out
+tap PLAY
+wait 100
+expect_out USB 90 37 72
+expect_no_out USB 90 40 4B
+wait 900
+expect_out USB 80 37 00
+expect playing 0

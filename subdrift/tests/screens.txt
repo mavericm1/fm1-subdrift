@@ -1,0 +1,105 @@
+# Device-size screenshots. This is a piano-roll editing exercise with sustained chords.
+wait 600
+listen
+wait 100
+shot ready.png
+said Song 1
+press HOME
+wait 650
+shot help.png
+release HOME
+wait 80
+tap SEQ
+tapkey w0
+tapkey w8
+tapkey w10
+tapkey b1
+tapkey w4
+tapkey w12
+tapkey b2
+tapkey w0
+tapkey w2
+tapkey w4
+tapkey w6
+tapkey w8
+tapkey w10
+tapkey w12
+tapkey w14
+spin K2 -38
+wait 120
+shot drums.png
+tap ARP
+tap SEL
+spin K1 2
+tap SEL
+spin PRESET 1
+tap SEL
+spin PRESET -1
+spin K1 2
+tap SEL
+spin PRESET 2
+spin ALGO -1
+wait 100
+shot chain.png
+tap EDIT
+spin K2 3
+tapkey 7 85
+tapkey 11 70
+tapkey 14 90
+spin ALGO 4
+spin K2 -1
+tapkey 11 64
+tapkey 14 70
+tapkey 19 80
+spin ALGO 4
+spin K2 2
+tapkey 7 92
+tapkey 11 72
+tapkey 14 96
+spin K1 -3
+wait 200
+shot roll.png
+tap HOME
+tap HOME
+spin SELECT 1
+tap EDIT
+spin K2 10
+tapkey 0
+spin PRESET 1
+tapkey 2
+spin PRESET 1
+tapkey 0
+tap HOME
+tap HOME
+spin SELECT 1
+tap EDIT
+tapkey 7
+tapkey 14
+spin PRESET 1
+tapkey 9
+tapkey 16
+tap ENV
+spin K2 7
+wait 140
+shot synth.png
+tap FX
+spin ALGO 12
+spin K3 3
+spin K4 9
+wait 140
+shot mix.png
+tap HOME
+tap HOME
+spin SELECT -2
+tap PLAY
+wait 810
+shot song.png
+tap PLAY
+tap GLO
+wait 120
+shot projects.png
+tap HOME
+tap REC
+wait 715
+shot count.png
+tap PLAY

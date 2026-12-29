@@ -8,6 +8,7 @@ name: supply chain
 
 on:
   push:
+    branches: [main]
     paths:
       - pyproject.toml
       - uv.lock

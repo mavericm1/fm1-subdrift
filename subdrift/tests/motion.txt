@@ -1,0 +1,52 @@
+# Motion writes a performance without changing the initial patch.
+wait 250
+spin K4 -1
+spin K3 -1
+spin K2 1
+tap ENV
+expect tone 59
+tap LFO
+expect armed 1
+tap REC
+key 7 down
+wait 240
+spin K1 -40
+expect tone 19
+wait 250
+spin K1 60
+expect tone 79
+wait 270
+key 7 up
+wait 55
+tap PLAY
+expect moves 2
+expect notes 1
+expect tone 59
+tap PLAY
+expect tone 59
+wait 300
+expect tone 19
+wait 300
+expect tone 79
+wait 400
+expect playing 0
+expect tone 59
+# A punch captures changes alone while playing another part.
+spin SELECT 1
+expect tone 42
+tap PLAY
+tap REC
+spin K1 10
+wait 200
+tap PLAY
+expect moves 1
+expect notes 0
+expect tone 42
+tap EDIT
+spin ALGO 2
+tap ENV
+tap PLAY
+expect tone 52
+tap PLAY
+tap LFO
+expect armed 0
