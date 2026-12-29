@@ -132,14 +132,17 @@ def build(folder, out):
     warning = ('<strong>Hardware beta.</strong> This build has passed simulator tests. '
                'Installation and playback on a physical FM-1 still need testing.'
                if info["beta"] else 'Installing Subdrift replaces the current firmware on your FM-1.')
-    installer = template("install.html", warning=warning, **info)
+    # Use a fresh URL for each UI revision, even if the firmware has not changed.
+    script = sha256((SITE / "install.js").read_bytes()).hexdigest()[:12]
+    style = sha256((SITE / "site.css").read_bytes()).hexdigest()[:12]
+    installer = template("install.html", warning=warning, script=script, **info)
     for path, page in [("play", play), ("guide", manual), ("songs", songs), ("install", installer)]:
         base = "./" if path == "play" else "../"
         dest = out if path == "play" else out / path
         dest.mkdir(parents=True, exist_ok=True)
         head = (f'<link rel="icon" href="{base}mark.svg" type="image/svg+xml">\n'
                 f'<link rel="stylesheet" href="{base}barlow.css">\n'
-                f'<link rel="stylesheet" href="{base}site.css">\n')
+                f'<link rel="stylesheet" href="{base}site.css?v={style}">\n')
         nav = template("nav.html", base=base, **info)
         nav = replace(nav, f'data-tab="{path}"', 'aria-current="page"')
         page = replace(page, "</head>", head + "</head>")

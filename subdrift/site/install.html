@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Prepare your M-VAVE FM-1, verify m-bootloader and install Subdrift over USB MIDI.">
 <title>Install Subdrift on an FM-1</title>
-<script type="module" src="../install.js"></script>
+<script type="module" src="../install.js?v=$script"></script>
 </head>
 <body>
 <main data-product="$product" data-file="../firmware/$firmware" data-sha256="$digest" data-version="$tag">
@@ -41,12 +41,14 @@
         <label for="port">FM-1 USB MIDI port</label>
         <select id="port"></select>
       </div>
+      <div class="actions">
+        <button type="button" id="connect" disabled>Connect FM-1</button>
+        <button type="button" id="flash" disabled>Flash Subdrift $tag</button>
+      </div>
       <div id="message" role="status" aria-live="polite">Verifying the release before connecting…</div>
       <progress id="progress" max="100" value="0" aria-label="Installation progress" hidden></progress>
-      <button type="button" id="connect" disabled>Connect FM-1</button>
-      <button type="button" id="flash" disabled hidden>Flash Subdrift $tag</button>
       <a id="finished" href="../guide/" hidden>Read the playing guide →</a>
-      <p class="hint" id="hint">Connecting only checks the device. A separate button starts the flash.</p>
+      <p class="hint" id="hint">Connecting only checks the device. You’ll review the installation before writing.</p>
       <details class="checksum">
         <summary>Release &amp; checksum</summary>
         <a href="$release">$firmware</a>
@@ -59,6 +61,15 @@
     <p>If the device is missing, check your data cable and site MIDI permissions. The FM-1 must show <strong>MIDI MODE</strong>. Normal startup and DOWNLOAD MODE do not work here.</p>
     <p>If a transfer stops, wait for the FM-1 to finish any active write. Return to MIDI MODE and reconnect to retry the same release. To restore your backup, follow the <a href="https://github.com/tidelands/m-flasher/blob/main/docs/usage.md" target="_blank" rel="noopener">M-Flasher recovery instructions</a>.</p>
   </details>
+  <dialog id="review" aria-labelledby="review-title" aria-describedby="target review-warning">
+    <h2 id="review-title">Replace the FM-1 firmware?</h2>
+    <p id="target"></p>
+    <p id="review-warning">Start only if you have a full backup. Leave the power and USB connected until the FM-1 restarts.</p>
+    <div class="decide">
+      <button type="button" id="cancel" autofocus>Cancel</button>
+      <button type="button" id="start-flash">Start flashing</button>
+    </div>
+  </dialog>
 </main>
 </body>
 </html>

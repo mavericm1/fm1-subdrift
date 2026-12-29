@@ -137,7 +137,7 @@ Panel and sequenced notes go to USB MIDI channels 1, 2 and 3, with drums on 10. 
 
 **Install m-bootloader first.** Make a full backup with [M-Flasher](https://github.com/tidelands/m-flasher/releases/latest), then choose **Flash bootloader → Install m-bootloader**. Keep your backup files together for [recovery](https://github.com/tidelands/m-flasher/blob/main/docs/usage.md).
 
-**Browser installation.** Close M-Flasher and other MIDI apps. Hold **PLAY** at power-on and select **MIDI MODE** in m-bootloader 2.2 or later. Open the [browser installer](https://mavericm1.github.io/fm1-subdrift/install/) in desktop Chrome or Edge, check the release and allow MIDI with SysEx. Choose **Flash Subdrift** after the device check. Keep the tab open and the FM-1 connected through restart.
+**Browser installation.** Close M-Flasher and other MIDI apps. Hold **PLAY** at power-on and select **MIDI MODE** in m-bootloader 2.2 or later. Open the [browser installer](https://mavericm1.github.io/fm1-subdrift/install/) in desktop Chrome or Edge, check the release and allow MIDI with SysEx. Choose **Flash Subdrift**, review the FM-1 and bootloader version, then choose **Start flashing**. Keep the tab open and the FM-1 connected through restart.
 
 **Offline installation.** The release ZIP includes the Python installer. Close programs that have the MIDI port open. In the extracted Subdrift directory, install the Python MIDI dependencies in a virtual environment and identify the unit first.
 

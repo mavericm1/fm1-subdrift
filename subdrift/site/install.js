@@ -9,6 +9,7 @@ const $ = (id) => document.getElementById(id);
 const release = document.querySelector("main").dataset;
 const boot = $("boot"), backup = $("backup"), connect = $("connect"), flash = $("flash");
 const progress = $("progress"), pick = $("pick"), port = $("port"), message = $("message");
+const review = $("review"), startFlash = $("start-flash");
 let image, flashSize, midi, selected, busy = false, writing = false, done = false;
 const agreed = () => boot.checked && backup.checked;
 const live = (pair) => pairs(midi).some(p => p.input === pair.input && p.output === pair.output);
@@ -20,19 +21,21 @@ function say(text, state = "") {
 
 function buttons() {
   boot.disabled = backup.disabled = !image || busy || done;
-  port.disabled = busy || !agreed();
-  connect.hidden = !!selected || done;
-  connect.disabled = !image || busy || !agreed() || (!pick.hidden && !port.value);
-  flash.hidden = !selected || done;
+  // Keep both buttons in their own positions. A second click on Connect
+  // must never land on Flash, even when MIDI permission is already granted.
+  port.disabled = !!selected || busy || !agreed();
+  connect.hidden = flash.hidden = done;
+  connect.disabled = !!selected || !image || busy || !agreed() || (!pick.hidden && !port.value);
   flash.disabled = !selected || !agreed() || busy || done;
 }
 
 function reset() {
+  if (review.open) review.close();
   selected = null;
   pick.hidden = true;
   port.replaceChildren();
   connect.textContent = "Connect FM-1";
-  $("hint").textContent = "Connecting only checks the device. A separate button starts the flash.";
+  $("hint").textContent = "Connecting only checks the device. You’ll review the installation before writing.";
   buttons();
 }
 
@@ -153,7 +156,8 @@ connect.addEventListener("click", async () => {
     up.setNames(["subdrift"]);
     await checkDevice(up, pair, (_dev, info) => {
       selected = { up, pair, uid: info.uid };
-      pick.hidden = true;
+      connect.textContent = "FM-1 connected";
+      $("target").textContent = `Install Subdrift ${release.version} on ${pair.name} using m-bootloader ${info.version}.`;
       say(`FM-1 verified on ${pair.name} · m-bootloader ${info.version} · MIDI MODE`, "ok");
       $("hint").textContent = "Flashing replaces the current firmware. Leave the cable and power connected until the FM-1 restarts.";
     });
@@ -210,8 +214,20 @@ async function install(lock) {
   $("hint").textContent = "You can disconnect the USB cable now.";
 }
 
-flash.addEventListener("click", async () => {
+let armReview;
+flash.addEventListener("click", () => {
   if (flash.disabled || busy || !selected || !agreed() || done) return;
+  // At some scroll positions the dialog can cover the click that opened
+  // it. Do not let the second press of a double-click accept the dialog.
+  clearTimeout(armReview);
+  startFlash.disabled = true;
+  review.showModal();
+  armReview = setTimeout(() => { startFlash.disabled = false; }, 650);
+});
+$("cancel").addEventListener("click", () => review.close());
+startFlash.addEventListener("click", async event => {
+  if (!review.open || startFlash.disabled || event.detail > 1 || busy || !selected || !agreed() || done) return;
+  review.close();
   busy = true;
   buttons();
   say("Rechecking m-bootloader on the same FM-1…");

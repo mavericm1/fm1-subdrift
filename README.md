@@ -49,7 +49,7 @@ The recorder stores note events and synth controls. Capture the finished stereo 
 
 1. Close M-Flasher and other MIDI apps. Use a USB data cable with one FM-1. Hold **PLAY** at power-on and choose **MIDI MODE** in [m-bootloader](https://github.com/tidelands/m-bootloader) 2.2 or later.
 2. Open the [browser installer](https://mavericm1.github.io/fm1-subdrift/install/) in desktop Chrome or Edge. Confirm the preparation steps, choose **Connect FM-1** and allow MIDI with SysEx.
-3. Check the detected device and release. Choose **Flash Subdrift** to start. Keep power, the USB cable and the tab open until the restart is confirmed.
+3. Choose **Flash Subdrift** and review the detected device, release and bootloader version. Choose **Start flashing** to confirm. Keep power, the USB cable and the tab open until the restart is confirmed.
 
 After installation the [Songs page](https://mavericm1.github.io/fm1-subdrift/songs/) can transfer saved Subdrift songs between the emulator and your FM-1. Use M-Flasher for whole-device backups.
 

@@ -181,10 +181,11 @@
 .flash .agree { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0; cursor: pointer; line-height: 1.4; }
 .flash .agree input { margin: 4px 0 0; }
 .flash select { display: block; background: var(--card); padding: .5rem; width: 100%; border-radius: 6px; border: 1px solid var(--muted); font: inherit; }
-.flash #message { padding: .8rem 1rem; background: #eaf1ee; border-radius: 7px; font-size: 1rem; overflow-wrap: anywhere; margin-bottom: 14px; }
+.flash #message { padding: .8rem 1rem; background: #eaf1ee; border-radius: 7px; font-size: 1rem; overflow-wrap: anywhere; margin: 14px 0; }
 .flash #message[data-state="error"] { background: #fff0e8; color: var(--bad); }
 .flash progress { display: block; width: 100%; accent-color: var(--accent); margin-bottom: 14px; }
-.flash button, .flash #finished {
+.flash .actions { display: grid; gap: 10px; }
+.flash button, .flash #finished, .decide button {
   display: block;
   text-align: center;
   font: 600 1.16rem/1.2 Barlow, sans-serif;
@@ -196,9 +197,18 @@
   border-radius: 8px;
   width: 100%;
 }
-.flash button:not(:disabled):hover, .flash #finished:hover { background: var(--ink); color: #fff; }
-.flash #flash { background: var(--orange); color: var(--ink); }
-.flash button:disabled { background: #dfe6e2; color: #516565; }
+.flash #flash:enabled, .decide #start-flash:enabled { background: var(--orange); color: var(--ink); }
+.flash button:not(:disabled):hover, .flash #finished:hover, .flash #flash:enabled:hover, .decide #start-flash:enabled:hover { background: var(--ink); color: #fff; }
+.flash button:disabled, .decide button:disabled { background: #dfe6e2; color: #516565; }
+.flash #flash:disabled { background: var(--ground); border: 1px solid var(--rule); padding: 14px; }
+.install dialog { max-width: min(430px, 92vw); border: 1px solid var(--rule); border-radius: 14px; padding: 28px; background: var(--card); color: var(--ink); }
+.install dialog::backdrop { background: #071b1b99; }
+.install dialog h2 { margin: 0; font: 700 1.75rem/1.1 var(--heading); }
+.install #target { overflow-wrap: anywhere; font-weight: 600; }
+.decide { display: flex; gap: 12px; }
+.decide button { padding: 12px; font-size: 1rem; }
+.decide #cancel { background: var(--ground); color: var(--ink); }
+.decide #cancel:hover { background: #dfe6e2; }
 .flash .hint { color: var(--muted); font-size: .96rem; margin: 12px 0 0; }
 .checksum { font-size: .93rem; padding-top: 16px; border-top: 1px solid var(--rule); margin-top: 20px; }
 .checksum p { margin: 8px 0 2px; }
