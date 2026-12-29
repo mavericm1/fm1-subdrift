@@ -7,7 +7,8 @@
   "tagline": "Record a song one part at a time",
   "description": "Record three continuous keyboard parts over a chain of drum patterns. Edit performances on a piano roll, shape each part with one synth, and mix with EQ, reverb and a master compressor.",
   "tags": ["sequencer", "arranger", "synth", "drum-machine", "midi"],
-  "install": "https://github.com/mavericm1/fm1-subdrift#installation",
+  "install": "https://mavericm1.github.io/fm1-subdrift/install/",
+  "site": "https://mavericm1.github.io/fm1-subdrift/",
   "source": "https://github.com/mavericm1/fm1-subdrift",
   "screenshot": "subdrift/docs/img/song.png",
   "hardware": {

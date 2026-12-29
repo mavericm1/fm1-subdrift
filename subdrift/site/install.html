@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Prepare your M-VAVE FM-1, verify m-bootloader and install Subdrift over USB MIDI.">
+<title>Install Subdrift on an FM-1</title>
+<script type="module" src="../install.js"></script>
+</head>
+<body>
+<main data-product="$product" data-file="../firmware/$firmware" data-sha256="$digest" data-version="$tag">
+  <div class="eyebrow">M-VAVE FM-1 only</div>
+  <h1>Install Subdrift</h1>
+  <p class="beta">$warning</p>
+  <div class="setup">
+    <section class="prepare" aria-label="Prepare your FM-1">
+      <div class="notice">
+        <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 1 21h22ZM12 9v6m0 1.5v2"/></svg>Install m-bootloader first</h2>
+        <p>Use <strong>M-Flasher</strong> on your computer to make a full backup of the FM-1. Keep the backup files together, then choose <strong>Flash bootloader → Install m-bootloader</strong>.</p>
+        <p>This page installs only Subdrift. It requires m-bootloader with device identification (2.2 or later) so you can recover if startup fails.</p>
+        <div class="links"><a href="https://github.com/tidelands/m-flasher/releases/latest" target="_blank" rel="noopener">Get M-Flasher ↗</a>
+        <a href="https://github.com/tidelands/m-flasher/blob/main/docs/usage.md" target="_blank" rel="noopener">Setup guide ↗</a></div>
+      </div>
+      <h2>Start in MIDI mode</h2>
+      <ol>
+        <li>Close M-Flasher and any music apps using MIDI. Connect one FM-1 with a USB data cable.</li>
+        <li>Hold <strong>PLAY</strong> while switching on the FM-1. In the recovery menu choose <strong>MIDI MODE</strong>.</li>
+        <li>Use desktop Chrome or Edge. Allow MIDI with SysEx when prompted. Keep the tab open and the power and USB connected through the restart.</li>
+      </ol>
+    </section>
+    <section class="flash" aria-labelledby="flash-title">
+      <h2 id="flash-title">USB installer</h2>
+      <div class="package"><span>Subdrift $tag</span><span id="checked">Checking file…</span></div>
+      <noscript>Enable JavaScript to verify the firmware and connect.</noscript>
+      <label class="agree"><input type="checkbox" id="boot" autocomplete="off" disabled>
+        <span>I installed <strong>m-bootloader</strong> with M-Flasher and selected MIDI MODE.</span></label>
+      <label class="agree"><input type="checkbox" id="backup" autocomplete="off" disabled>
+        <span>I backed up my FM-1 and understand that flashing replaces its firmware and can erase saved data.</span></label>
+      <div id="pick" hidden>
+        <label for="port">FM-1 USB MIDI port</label>
+        <select id="port"></select>
+      </div>
+      <div id="message" role="status" aria-live="polite">Verifying the release before connecting…</div>
+      <progress id="progress" max="100" value="0" aria-label="Installation progress" hidden></progress>
+      <button type="button" id="connect" disabled>Connect FM-1</button>
+      <button type="button" id="flash" disabled hidden>Flash Subdrift $tag</button>
+      <a id="finished" href="../guide/" hidden>Read the playing guide →</a>
+      <p class="hint" id="hint">Connecting only checks the device. A separate button starts the flash.</p>
+      <details class="checksum">
+        <summary>Release &amp; checksum</summary>
+        <a href="$release">$firmware</a>
+        <p>SHA-256</p><code>$digest</code>
+      </details>
+    </section>
+  </div>
+  <details class="recovery">
+    <summary>Connection or installation trouble?</summary>
+    <p>If the device is missing, check your data cable and site MIDI permissions. The FM-1 must show <strong>MIDI MODE</strong>. Normal startup and DOWNLOAD MODE do not work here.</p>
+    <p>If a transfer stops, wait for the FM-1 to finish any active write. Return to MIDI MODE and reconnect to retry the same release. To restore your backup, follow the <a href="https://github.com/tidelands/m-flasher/blob/main/docs/usage.md" target="_blank" rel="noopener">M-Flasher recovery instructions</a>.</p>
+  </details>
+</main>
+</body>
+</html>

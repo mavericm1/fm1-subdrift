@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: MPL-2.0
+name: Subdrift Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/pages.yml
+      - subdrift/site/**
+      - web/fm1*.js
+      - web/companion/**
+      - web/emu/parts/port_client.js
+      - tools/fm1_install.py
+      - tools/fm1ports.py
+      - tests/checkufw_test.mjs
+  pull_request:
+    paths:
+      - .github/workflows/pages.yml
+      - subdrift/site/**
+      - web/**
+      - tools/fm1_install.py
+      - tools/fm1ports.py
+      - tests/checkufw_test.mjs
+  workflow_dispatch:
+  # Called explicitly by firmware.yml after publishing a tag. Releases made
+  # with GITHUB_TOKEN don't trigger a second workflow via a release event.
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: pages-${{ github.event.pull_request.number || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Verify release and exercise site in Chrome
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Assemble only verified release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 subdrift/site/tests/release.py
+          python3 subdrift/site/build.py
+          node tests/checkufw_test.mjs subdrift/build/pages/firmware/*.fwsc
+      - name: Test Web Audio, song transfer, bootloader checks and a simulated USB update
+        run: |
+          npm ci --prefix subdrift/site/tests --ignore-scripts --no-fund --no-audit
+          node subdrift/site/tests/verify.mjs
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.event_name != 'pull_request'
+        with:
+          path: subdrift/build/pages
+
+  deploy:
+    name: Deploy GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the tested artifact
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

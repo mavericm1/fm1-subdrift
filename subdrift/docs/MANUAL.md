@@ -104,6 +104,8 @@ Each song has **8,192 events** shared by keyboard notes and knob changes. A chor
 
 ### Transfer a saved song over USB
 
+Open [Song backups](https://mavericm1.github.io/fm1-subdrift/songs/) to download or restore Subdrift songs. Keep the [online emulator](https://mavericm1.github.io/fm1-subdrift/) running in a second tab, or select **Also look for a USB device** for an FM-1 running Subdrift. Stop playback and press **SAVE** before transferring. Close the backup page before installing firmware.
+
 The release ZIP includes the Python tools. Install the MIDI packages described below and run these commands from its extracted Subdrift folder. Stop and save first. Use a fresh filename for each backup.
 
 ```sh
@@ -127,11 +129,17 @@ Panel and sequenced notes go to USB MIDI channels 1, 2 and 3, with drums on 10. 
 
 ## 8. Try it or install it
 
+**[Play in your browser](https://mavericm1.github.io/fm1-subdrift/)** to try the instrument without connecting an FM-1.
+
 **Try without flashing.** Open **Subdrift.html** from the [release downloads](https://github.com/mavericm1/fm1-subdrift/releases) in a desktop browser with AudioWorklet support and choose **Switch on**. Focus the panel. Press **O** for REC, **P** for PLAY, **Escape** for HOME, and **Z** or **X** for octave. Drag knobs vertically. Browser storage belongs to that browser and may be unavailable in private windows. The offline edition uses the system screen reader.
 
 **Hardware beta.** The first beta passed simulator and installer checks. Physical FM-1 behavior still needs testing. Back up the patches and songs from your current firmware before switching. Keep a known working recovery package available. Use the **.fwsc** file for an M-VAVE FM-1 only. Keep power and the USB data cable connected until the installer confirms the restart.
 
-The release ZIP includes the installer. Close programs that have the MIDI port open. In the extracted Subdrift directory, install the Python MIDI dependencies in a virtual environment and identify the unit first.
+**Install m-bootloader first.** Make a full backup with [M-Flasher](https://github.com/tidelands/m-flasher/releases/latest), then choose **Flash bootloader → Install m-bootloader**. Keep your backup files together for [recovery](https://github.com/tidelands/m-flasher/blob/main/docs/usage.md).
+
+**Browser installation.** Close M-Flasher and other MIDI apps. Hold **PLAY** at power-on and select **MIDI MODE** in m-bootloader 2.2 or later. Open the [browser installer](https://mavericm1.github.io/fm1-subdrift/install/) in desktop Chrome or Edge, check the release and allow MIDI with SysEx. Choose **Flash Subdrift** after the device check. Keep the tab open and the FM-1 connected through restart.
+
+**Offline installation.** The release ZIP includes the Python installer. Close programs that have the MIDI port open. In the extracted Subdrift directory, install the Python MIDI dependencies in a virtual environment and identify the unit first.
 
 ```sh
 python3 -m venv .venv

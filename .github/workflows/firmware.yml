@@ -99,6 +99,10 @@ jobs:
           cat >> notes.md <<'EOF'
           Record three full-length keyboard parts over a drum chain. Edit pitch, timing, gate and velocity, automate synth knobs, and mix with EQ, reverb and compression.
 
+          [Try the emulator](https://mavericm1.github.io/fm1-subdrift/) · [Browser installer](https://mavericm1.github.io/fm1-subdrift/install/)
+
+          **Before flashing, back up the whole FM-1 and use [M-Flasher](https://github.com/tidelands/m-flasher/releases/latest) to install m-bootloader first.** Check the version on the installer page. It offers the current stable release, or the latest beta until a stable release is available.
+
           - Download **Subdrift.html** and open it locally to try the instrument.
           - Read **Subdrift-Guide.html** for controls, installation and backup instructions.
           - The **.fwsc** file is the FM-1 update. Back up your current songs and patches before switching. Keep power and USB connected until the restart completes.
@@ -108,3 +112,12 @@ jobs:
             --title "Subdrift $version" --notes-file notes.md "${args[@]}" \
             "dist/subdrift-$version.fwsc" "dist/Subdrift-$version.zip" \
             dist/Subdrift.html dist/Subdrift-Guide.html dist/firmware.json dist/SHA256SUMS
+
+  pages:
+    name: Refresh the emulator and installer
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: $/.github/workflows/pages.yml

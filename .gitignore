@@ -7,3 +7,4 @@ __pycache__/
 /result
 /result-*
 /subdrift/web/words/
+/subdrift/site/tests/node_modules/
