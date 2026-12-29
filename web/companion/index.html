@@ -170,10 +170,14 @@ async function use(f) {
   $("info").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]),
     el("dt", {}, "Has"), el("dd", {}, el("div", { className: "chips" }, ...h.services.map((s) => el("span", { className: "chip" }, s)))));
   $("infoCard").hidden = false;
-  $("filesCard").hidden = !h.services.includes("files");
+  // Do not offer backup or restore with an empty list or the preceding device's files.
+  $("filesCard").hidden = true;
   $("paramsCard").hidden = !h.services.includes("parameters");
   try {
-    if (!$("filesCard").hidden) await showFiles();
+    if (h.services.includes("files")) {
+      await showFiles();
+      $("filesCard").hidden = false;
+    }
     if (!$("paramsCard").hidden) await showParams();
   } catch (e) { say(e.message, true); }
 }

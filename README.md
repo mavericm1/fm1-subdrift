@@ -15,6 +15,8 @@ Record a song one part at a time. Play from the beginning to the end, rewind and
 
 Open the [emulator](https://mavericm1.github.io/fm1-subdrift/) and choose **Switch on**. You can also open **Subdrift.html** from a release offline, or use an FM-1 running Subdrift.
 
+In the original **0.1.0-beta1 offline download**, leave the tab open for at least three seconds after **SAVE** so the browser can finish storing the song. The online emulator saves on the next screen update.
+
 1. Press **REC** and count four clicks. Play as many bars as you like.
 2. Press **PLAY** to finish. Press it again to listen.
 3. Stop, turn **SELECT** to the next track and press **REC** to play along with the first.

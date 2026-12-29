@@ -8,6 +8,7 @@ import { chromium } from "playwright-core";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { productOf, logicalImage, ufwEntries } from "../../../web/fm1pkg.js";
+import { unzip } from "../../../web/companion/zip.js";
 import { virtualFM1 } from "./midi.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -62,6 +63,7 @@ async function emulator() {
     AudioNode.prototype.connect = function(target, ...rest) {
       if (target instanceof AudioDestinationNode) {
         const analyser = this.context.createAnalyser();
+        window.audioClock = () => this.context.currentTime;
         connect.call(this, analyser);
         window.peak = () => {
           const samples = new Float32Array(analyser.fftSize);
@@ -88,6 +90,30 @@ async function emulator() {
   assert.equal(await page.evaluate(() => window.midiRequests), 0);
   console.log("Switch on, panel display, keyboard note and live Web Audio passed");
 
+  // Wait for the count-in on the audio clock. Reload right after SAVE, well
+  // before the first beta's periodic data check would have stored the take.
+  const playFor = async seconds => {
+    const until = await page.evaluate(n => window.audioClock() + n, seconds);
+    await page.waitForFunction(t => window.audioClock() >= t, until);
+  };
+  await page.keyboard.press("o", { delay: 80 });
+  await playFor(2.4);
+  for (const key of ["q", "a", "w"]) {
+    await page.keyboard.press(key, { delay: 160 });
+    await playFor(0.09);
+  }
+  await page.keyboard.press("p", { delay: 80 });
+  await page.getByRole("button", { name: /^SAVE/ }).click({ delay: 100 });
+  await page.waitForFunction(() => document.querySelector("#said").textContent.includes("Saved Song 1"));
+  await page.reload();
+  await page.locator("#go").click();
+  await page.waitForFunction(() => document.querySelector("#start").hidden);
+  await playFor(0.25);
+  await page.keyboard.press("p", { delay: 80 });
+  await page.waitForFunction(() => window.peak() > 0.001);
+  await page.keyboard.press("p", { delay: 80 });
+  console.log("Recorded a take, reloaded immediately after saving and heard playback");
+
   const songs = await ctx.newPage();
   await songs.goto(url + "songs/");
   await songs.locator("#connect").click();
@@ -99,7 +125,11 @@ async function emulator() {
   const download = songs.waitForEvent("download");
   await songs.locator("#backupAll").click();
   const zip = readFileSync(await (await download).path());
-  assert.ok(zip.includes("files/song1.sdr") && zip.includes("files/song2.sdr"));
+  const files = new Map((await unzip(new Uint8Array(zip))).map(f => [f.name, f.data]));
+  assert.ok(files.has("files/song2.sdr"));
+  const song = files.get("files/song1.sdr");
+  assert.equal(String.fromCharCode(...song.slice(0, 4)), "SDR1");
+  assert.equal(song.length, 1852 + 3 * 8, "three recorded events in the exported song");
   await picture(songs, "songs");
   console.log("Emulator song backup ZIP downloaded in another tab without Web MIDI");
 

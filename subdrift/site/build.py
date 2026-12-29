@@ -92,6 +92,13 @@ def build(folder, out):
     info = verify(folder)
     firmware, emulator, guide = filenames(info["tag"])
     play = (folder / emulator).read_text()
+    # The first beta's worklet polls for changed song data every two seconds.
+    # Ask its existing data part to flush before a new LCD frame (including
+    # "Saved") reaches the tab. The embedded firmware stays byte-for-byte intact.
+    # Later releases use the WASM write counter instead of scanning on redraw.
+    if "web_data_writes" not in play:
+        redraw = "if (blits !== this.sentBlits) {"
+        play = replace(play, redraw, redraw + " this.app.message(this, {part:'data', flush:1});")
     # Use the release's embedded Barlow font files and license throughout the site.
     font = play.split("<style>", 1)[1].split("</style>", 1)[0]
     if "Barlow" not in font or "data:font/woff2" not in font:

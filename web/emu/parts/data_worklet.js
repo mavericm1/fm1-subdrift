@@ -2,12 +2,12 @@
 // Copyright (C) 2026 Henri David
 // Emulator part "data" (fm1.toml emu = ["data"]), the worklet's side: the data area (plat_data and its windows,
 // web_data: what an app keeps beyond its saved objects, as on the FM-1's flash) put back before the device boots
-// from what the page kept, and sent to the page when it changed, looked at every 2 s of the page's time and when the
+// from what the page kept, and sent to the page after a flash write, every 2 s for direct changes and when the
 // page asks ({ flush: 1 }); { dump: 1 } sends it as it is, changed or not ({ dump: 1 } back). The page's side is
 // data.js.
 
 const EVERY_S = 2;
-let snap = null, lastLook = 0;
+let snap = null, lastLook = 0, writes = 0;
 
 function area(ex) {
   return new Uint8Array(ex.memory.buffer, ex.web_data(), ex.web_data_len());
@@ -33,12 +33,18 @@ fm1Part({
     const now = area(fm1.ex);
     if (kept instanceof ArrayBuffer && kept.byteLength === now.length) now.set(new Uint8Array(kept));
     snap = now.slice();
+    writes = fm1.ex.web_data_writes?.() ?? 0;
   },
   message(fm1, m) {
     if (snap && (m.flush || m.dump)) send(fm1, !!m.dump, m.dump ? { dump: 1 } : {});
   },
   process(fm1) {
-    if (!snap || currentTime - lastLook < EVERY_S) return;
+    if (!snap) return;
+    // A complete save can fit between two timer checks. Start the IndexedDB
+    // write immediately, even if the user reloads right after seeing Saved.
+    const count = fm1.ex.web_data_writes?.() ?? 0;
+    if (writes === count && currentTime - lastLook < EVERY_S) return;
+    writes = count;
     lastLook = currentTime;
     send(fm1, false);
   },

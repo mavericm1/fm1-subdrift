@@ -274,6 +274,7 @@ __attribute__((used, visibility("default"))) void web_sx_out_clear(void) { hsx_n
 __attribute__((used, visibility("default"))) uint8_t *web_data(void) { data_init(); return data_area; }
 __attribute__((used, visibility("default"))) uint32_t web_data_len(void) { return sizeof data_area; }
 __attribute__((used, visibility("default"))) uint32_t web_data_base(void) { return DATA_BASE; }
+__attribute__((used, visibility("default"))) uint32_t web_data_writes(void) { return data_writes; }
 #endif
 
 #if FM1B_EMU_BACKUP && FM1B_BACKUP
